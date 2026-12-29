@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#efe3cd">
+<title>Арабский с букв</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <button id="home" class="link" type="button" hidden>К урокам</button>
+    <h1 id="title" tabindex="-1"></h1>
+    <p id="counter"></p>
+  </header>
+
+  <section id="screen-home" class="screen">
+    <div class="hero">
+      <svg id="ring" viewBox="0 0 320 184" aria-hidden="true"></svg>
+      <p class="hero-text"><span id="ring-value"></span> <span id="ring-label" class="label"></span></p>
+    </div>
+    <div id="stats"></div>
+    <button id="hard" class="btn main" type="button">Повторить трудные</button>
+    <div id="lessons"></div>
+    <button id="all" class="btn" type="button">Все 28 букв</button>
+    <button id="reset" class="link" type="button">Начать заново</button>
+  </section>
+
+  <section id="screen-hard" class="screen" hidden>
+    <p id="hard-message"></p>
+    <div id="hard-list" dir="rtl"></div>
+    <button id="hard-start" class="btn main" type="button">Начать</button>
+  </section>
+
+  <section id="screen-cards" class="screen" hidden>
+    <div id="deck">
+    <button id="card" class="paper" type="button" aria-expanded="false">
+      <span id="letter" class="ar big" lang="ar" dir="rtl"></span>
+      <span id="parts" dir="rtl" hidden></span>
+      <span id="hint"></span>
+      <span id="answer">
+        <span id="name" class="name"></span>
+        <span id="forms" class="forms" dir="rtl"></span>
+        <span id="forms-hint" class="label">Нажмите на вид, чтобы увеличить</span>
+      </span>
+    </button>
+    </div>
+    <button id="extra" class="btn" type="button"></button>
+    <nav class="pair" aria-label="Листать карточки">
+      <button id="prev" class="btn" type="button">Назад</button>
+      <button id="next" class="btn main" type="button">Вперёд</button>
+    </nav>
+  </section>
+
+  <section id="screen-trace" class="screen" hidden>
+    <p id="trace-message" class="message" role="status"></p>
+    <canvas id="trace" class="paper" role="img"></canvas>
+    <div class="pair">
+      <button id="trace-clear" class="btn" type="button"></button>
+      <button id="trace-next" class="btn main" type="button"></button>
+    </div>
+  </section>
+
+  <section id="screen-build" class="screen" hidden>
+    <div class="paper build">
+      <p id="build-translation" class="name"></p>
+      <p id="build-word" class="ar" lang="ar" dir="rtl"></p>
+      <p id="build-message" class="message" role="status"></p>
+    </div>
+    <div id="build-tiles" dir="rtl"></div>
+    <div class="pair">
+      <button id="build-help" class="btn" type="button"></button>
+      <button id="build-next" class="btn main" type="button"></button>
+    </div>
+  </section>
+
+  <section id="screen-quiz" class="screen" hidden>
+    <div id="question" class="paper" aria-live="polite">
+      <p id="task" tabindex="-1"></p>
+      <div id="prompt"></div>
+      <p id="verdict"></p>
+    </div>
+    <div id="options" class="pair"></div>
+    <button id="continue" class="btn main" type="button">Дальше</button>
+  </section>
+
+  <section id="screen-result" class="screen" hidden>
+    <div class="paper">
+      <p id="score" class="name"></p>
+      <p id="message"></p>
+      <div id="review"></div>
+    </div>
+    <button id="go-next" class="btn main" type="button">Следующий урок</button>
+    <div class="pair">
+      <button id="again-cards" class="btn" type="button">Карточки</button>
+      <button id="again-quiz" class="btn" type="button">Тест ещё раз</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="reset-dialog" aria-labelledby="reset-title">
+  <form method="dialog">
+    <h2 id="reset-title">Начать заново?</h2>
+    <p>Результаты уроков, трудные буквы и дни подряд сотрутся. Вернуть их не получится.</p>
+    <div class="pair">
+      <button class="btn" value="no" autofocus>Отмена</button>
+      <button class="btn main" value="yes">Стереть</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="data.js"></script>
+<script src="quiz.js"></script>
+<script src="progress.js"></script>
+<script src="motion.js"></script>
+<script src="ring.js"></script>
+<script src="app.js"></script>
+<script src="practice.js"></script>
+</body>
+</html>
