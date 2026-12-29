@@ -14,7 +14,8 @@ const pen = canvas.getContext("2d");
 const CELL = 3;          // шаг сетки, по которой считаем закрашенное
 const BRUSH = 26;        // толщина линии
 const REACH = 17;        // на столько пикселей палец может промахнуться
-const PART_DONE = 0.8;   // сколько закрасить в каждой части буквы: и в линии, и в каждой точке
+const PART_DONE = 0.8;   // сколько закрасить в линии буквы
+const DOT_DONE = 0.5;    // а точку достаточно коснуться
 const ON_LETTER = 0.6;   // какая доля линий должна идти по букве
 
 let trace = null;
@@ -108,7 +109,7 @@ function startTrace() {
   pen.lineJoin = "round";
   const layer = letterMask(deck[index].text, w, h);
   trace = { w, h, layer, parts: letterParts(layer), on: 0, all: 0, last: null, done: false };
-  paintLetter("--line");
+  paintLetter("--guide");
   canvas.setAttribute("aria-label", `Буква ${deck[index].answer}: обведите пальцем`);
   $("trace-message").textContent = "Ведите пальцем по букве";
   $("trace-clear").textContent = "Стереть";
@@ -157,14 +158,15 @@ function drawTo(e) {
 }
 
 function checkTrace() {
-  const left = trace.parts.filter((p) => p.hit / p.cells.length < PART_DONE);
+  const line = Math.max(...trace.parts.map((p) => p.cells.length));
+  const left = trace.parts.filter((p) => p.hit / p.cells.length < (p.cells.length === line ? PART_DONE : DOT_DONE));
   if (left.length) {
     const started = left.length < trace.parts.length;
     $("trace-message").textContent = started ? "Осталась ещё часть буквы" : "Ведите дальше";
     return;
   }
   if (trace.on / trace.all < ON_LETTER) {
-    $("trace-message").textContent = "Много линий мимо буквы. Сотрите и попробуйте ещё раз";
+    $("trace-message").textContent = "Много линий мимо. Сотрите и попробуйте ещё";
     return;
   }
   trace.done = true;
@@ -243,7 +245,11 @@ function placeLetter(tile, letter) {
     return;
   }
   built++;
+  const focused = document.activeElement === tile;
   tile.disabled = true;
+  const tiles = [...$("build-tiles").children];
+  for (const t of tiles) t.classList.remove("right"); // подсказка больше не нужна
+  if (focused) (tiles.find((t) => !t.disabled) || $("build-next")).focus({ preventScroll: true });
   tile.classList.add("placed");
   // Одной строкой, чтобы буквы соединялись
   $("build-word").textContent = letters.slice(0, built).join("");

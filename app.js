@@ -194,6 +194,7 @@ function showCard(i) {
   index = i;
   const item = deck[i];
   const last = i === deck.length - 1;
+  const focused = document.activeElement;
   $("letter").textContent = item.text;
   $("letter").classList.toggle("word", Boolean(item.parts));
   $("parts").replaceChildren(...(item.parts || []).map((p) => arabic(p, "part")));
@@ -210,6 +211,8 @@ function showCard(i) {
   $("next").textContent = last && lesson !== null ? "К тесту" : "Вперёд";
   if (last) buttonsChanged();
   card.setAttribute("aria-expanded", "false");
+  // Нажатая кнопка погасла: иначе клавиатура потеряла бы место на странице
+  if (focused.disabled) card.focus({ preventScroll: true });
 }
 
 // Перелистнуть: 1 — вперёд, -1 — назад
@@ -229,6 +232,14 @@ document.addEventListener("keydown", (e) => {
   if ($("screen-cards").hidden) return;
   if (e.key === "ArrowLeft") turnCard(-1);
   if (e.key === "ArrowRight") turnCard(1);
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  const forms = [...$("forms").children];
+  if (!step || !forms.length || card.getAttribute("aria-expanded") !== "true") return;
+  e.preventDefault();
+  // По кругу: сама буква, затем каждый вид
+  const now = forms.findIndex((f) => f.classList.contains("chosen")) + 1;
+  const next = (now + step + forms.length + 1) % (forms.length + 1);
+  enlargeForm(next ? forms[next - 1] : null);
 });
 
 // Карточка идёт за пальцем: влево — вперёд, вправо — назад
@@ -241,6 +252,11 @@ card.addEventListener("pointerdown", (e) => {
 });
 card.addEventListener("pointermove", (e) => {
   if (!start) return;
+  // Кнопку мыши отпустили за пределами карточки
+  if (e.pointerType === "mouse" && !e.buttons) {
+    start = null;
+    return springBack(card);
+  }
   const dx = e.clientX - start.x;
   if (!swiped && Math.abs(dx) < 10) return;
   if (!swiped) card.setPointerCapture(e.pointerId);
@@ -303,6 +319,9 @@ function showHard() {
 }
 
 $("hard-start").addEventListener("click", () => {
+  // В другой вкладке прогресс могли сбросить
+  syncProgress();
+  if (!hardLetters().length) return showHard();
   lesson = null;
   startQuiz();
 });
@@ -381,6 +400,8 @@ function answer(chosen) {
     $("verdict").replaceChildren(
       "Вы выбрали: ", arabic(chosen.letter), ` ${chosen.name}`);
   }
+  // Все 12 оценок уже есть: сохраняем сразу, даже если уйдут, не открыв результат
+  if (lesson !== null && asked === QUESTIONS) saveScore(lesson, score);
   upcoming = nextQuestion(session);
   $("continue").textContent = upcoming ? "Дальше" : "Результат";
   $("continue").classList.remove("waiting");
@@ -433,4 +454,7 @@ $("go-next").addEventListener("click", () => {
 $("again-cards").addEventListener("click", () => startCards(lesson));
 $("again-quiz").addEventListener("click", startQuiz);
 
+if (matchMedia("(hover: hover)").matches) $("forms-hint").textContent = "Нажмите на вид или клавиши ↑ ↓, чтобы увеличить";
+// После перезагрузки мы снова на главном экране: лишний шаг «Назад» не нужен
+if (history.state?.inner) history.replaceState(null, "");
 showHome();
