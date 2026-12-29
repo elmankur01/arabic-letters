@@ -186,7 +186,7 @@ function startCards(n) {
 
 function startWords() {
   lesson = null;
-  openDeck(WORDS.map((w) => ({ text: w.text, answer: w.translation, parts: [...w.text] })), "Слова");
+  openDeck(WORDS.map((w) => ({ text: w.text, answer: w.translation, parts: [...w.text], sign: w.sign, note: w.note })), "Слова");
 }
 
 function showCard(i) {
@@ -203,6 +203,9 @@ function showCard(i) {
   $("name").textContent = item.answer;
   $("forms").replaceChildren(...(item.forms || []).map(formBox));
   $("forms-hint").hidden = !item.forms;
+  // Знак, которого нет среди 28 букв, поясняем прямо на карточке слова
+  $("note").hidden = !item.note;
+  $("note").replaceChildren(...(item.note ? [arabic(item.sign), ` ${item.note}`] : []));
   $("extra").textContent = item.parts ? "Собрать слово" : "Обвести букву";
   $("counter").textContent = `${i + 1} из ${deck.length}`;
   $("deck").dataset.left = Math.min(2, deck.length - 1 - i); // сколько карточек видно под верхней

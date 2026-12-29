@@ -272,8 +272,10 @@ const WORDS = [
   { translation: "ручка", text: "قلم" },
   { translation: "солнце", text: "شمس" },
   { translation: "луна", text: "قمر" },
-  { translation: "вода", text: "ماء" },
+  { translation: "вода", text: "ماء",
+    sign: "ء", note: "хамза, короткая остановка голоса. В 28 букв не входит." },
   { translation: "хлеб", text: "خبز" },
   { translation: "мечеть", text: "مسجد" },
-  { translation: "школа", text: "مدرسة" },
+  { translation: "школа", text: "مدرسة",
+    sign: "ة", note: "та марбута. Стоит только в конце слова, обычно слышится «а»." },
 ];

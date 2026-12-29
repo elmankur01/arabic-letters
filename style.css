@@ -258,6 +258,8 @@ dialog form > .btn { width: 100%; }
 #forms .form { border: 2px solid transparent; }
 #forms .chosen { border-color: var(--clay); }
 #forms-hint { margin-top: 8px; }
+#note { max-width: 300px; margin: 0 auto; text-wrap: balance; }
+#note .ar { font-size: 1.375rem; line-height: 1; color: var(--ink); }
 
 @media (max-height: 760px) {
   #letter { font-size: 17vh; line-height: 1.6; }
