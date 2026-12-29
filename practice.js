@@ -93,6 +93,7 @@ function startTrace() {
   $("trace-message").textContent = "Ведите пальцем по букве";
   $("trace-clear").textContent = "Стереть";
   $("trace-next").textContent = "К карточке";
+  $("trace-next").classList.remove("main");
 }
 
 function paintLetter(color) {
@@ -147,6 +148,7 @@ function checkTrace() {
     return;
   }
   trace.done = true;
+  $("trace-next").classList.add("main");
   paintLetter("--ink");
   $("trace-message").textContent = `Получилось: ${deck[index].answer}`;
   $("trace-clear").textContent = "Ещё раз";
@@ -198,6 +200,7 @@ function openBuild(i) {
   $("build-message").textContent = "Нажимайте буквы по порядку, слово растёт справа налево";
   $("build-help").textContent = "Подсказка";
   $("build-next").textContent = "К карточке";
+  $("build-next").classList.remove("main");
 
   const letters = buildLetters();
   let mixed;
@@ -229,6 +232,7 @@ function placeLetter(tile, letter) {
     return;
   }
   $("build-message").textContent = "Слово собрано";
+  $("build-next").classList.add("main");
   $("build-help").textContent = "Ещё раз";
   $("build-next").textContent = canTurn(1) ? "Следующее слово" : "К карточке";
   burst($("build-word"), true);

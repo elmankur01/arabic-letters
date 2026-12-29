@@ -68,6 +68,18 @@ function homeRow({ mark, tone, title, status, sample, open, passed = false, onOp
   return row;
 }
 
+// 1 буква, 2 буквы, 5 букв
+const RULES = new Intl.PluralRules("ru");
+const plural = (n, one, few, many) => ({ one, few }[RULES.select(n)] ?? many);
+
+// Главная кнопка ведёт к первому непройденному уроку
+function nextStep() {
+  const n = progress.best.findIndex((_, i) => !isPassed(i));
+  if (n < 0) return { label: "Читать слова", letters: [WORDS[0].text], go: startWords };
+  const fresh = n === 0 && !progress.best[0];
+  return { label: `${fresh ? "Начать" : "Продолжить"}: урок ${n + 1}`, letters: lessonLetters(n).map((l) => l.letter), go: () => startCards(n) };
+}
+
 function statBox(value, label) {
   const box = el("div", "stat");
   box.append(el("span", "stat-value", value), el("span", "label", label));
@@ -83,9 +95,18 @@ function showHome() {
 function drawHome() {
   syncProgress();
   const hard = hardLetters().length;
+  const days = daysInRow();
   $("stats").replaceChildren(
-    statBox(hard, "трудные буквы"),
-    statBox(daysInRow(), "дней подряд"));
+    statBox(hard, plural(hard, "трудная буква", "трудные буквы", "трудных букв")),
+    statBox(days, plural(days, "день подряд", "дня подряд", "дней подряд")));
+  const step = nextStep();
+  $("start-label").textContent = step.label;
+  $("start-letters").replaceChildren(...step.letters.map((text) => {
+    const letter = document.createElement("span");
+    letter.textContent = text;
+    return letter;
+  }));
+  $("hard").textContent = hard ? `Повторить трудные: ${hard}` : "Трудные буквы";
 
   const rows = Array.from({ length: LESSON_COUNT }, (_, n) => homeRow({
     mark: n + 1,
@@ -116,6 +137,7 @@ $("home").addEventListener("click", () => {
 addEventListener("popstate", showHome);
 $("all").addEventListener("click", () => startCards(null));
 $("hard").addEventListener("click", showHard);
+$("start").addEventListener("click", () => nextStep().go());
 
 // Приложение могли оставить открытым до следующего дня
 document.addEventListener("visibilitychange", () => {
@@ -256,7 +278,7 @@ function enlargeForm(form) {
 /* ---------- Трудные буквы ---------- */
 
 function showHard() {
-  openScreen("hard", "Повторить трудные");
+  openScreen("hard", "Трудные буквы");
   const hard = hardLetters();
   $("hard-message").textContent = hard.length
     ? `Буква перестаёт быть трудной после ${STREAK} верных ответов подряд.`
@@ -302,6 +324,8 @@ function showQuestion() {
   if (counted) asked++;
   if (lesson === null) $("counter").textContent = `Осталось ${hardLetters().length}`;
   else $("counter").textContent = counted ? `${asked} из ${QUESTIONS}` : "Повторение";
+  $("quiz-bar").hidden = lesson === null;
+  $("quiz-bar").firstElementChild.style.transform = `scaleX(${asked / QUESTIONS})`;
   $("question").classList.remove("open");
   $("task").textContent = byName ? "Как называется буква?" : "Найдите букву";
   $("prompt").replaceChildren(byName ? arabic(item.letter, "big") : el("span", "name ask-name", item.name));
@@ -367,6 +391,8 @@ function showResult() {
   const passed = score >= PASS;
   const hasNext = lesson < LESSON_COUNT - 1;
   openScreen("result", `Урок ${lesson + 1}: результат`);
+  $("result-star").style.setProperty("--tone", passed ? LESSON_TONES[lesson] : "#cdb58d");
+  $("result-star").firstElementChild.textContent = passed ? "✓" : lesson + 1;
   $("score").textContent = `Верно ${score} из ${QUESTIONS}`;
   if (!passed) {
     $("message").textContent = isPassed(lesson)
