@@ -26,23 +26,43 @@ function openTrace(i) {
   startTrace();
 }
 
+// Где на самом деле лежит краска. measureText не годится: Safari считает высоту иначе, чем Chrome
+function inkBox(text, family) {
+  const SIZE = 400;
+  const probe = document.createElement("canvas");
+  probe.width = probe.height = SIZE;
+  const c = probe.getContext("2d", { willReadFrequently: true });
+  c.direction = "rtl";
+  c.textAlign = "center";
+  c.font = `100px ${family}`;
+  c.fillText(text, SIZE / 2, SIZE / 2);
+  const pixels = c.getImageData(0, 0, SIZE, SIZE).data;
+  let left = SIZE, right = 0, top = SIZE, bottom = 0;
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      if (pixels[(y * SIZE + x) * 4 + 3] < 128) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x + 1);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  // Размер и сдвиг середины от точки, где писали; для шрифта в 100 px
+  return { w: right - left, h: bottom - top, dx: (left + right - SIZE) / 2, dy: (top + bottom - SIZE) / 2 };
+}
+
 function letterMask(text, w, h) {
   const layer = document.createElement("canvas");
   layer.width = w;
   layer.height = h;
   const c = layer.getContext("2d", { willReadFrequently: true });
   const family = getComputedStyle($("letter")).fontFamily;
+  const ink = inkBox(text, family);
+  const scale = Math.min(w * 0.72 / ink.w, h * 0.66 / ink.h, 3.4);
   c.direction = "rtl";
   c.textAlign = "center";
-  const measure = (size) => {
-    c.font = `${size}px ${family}`;
-    const m = c.measureText(text);
-    return { left: m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight, up: m.actualBoundingBoxAscent, down: m.actualBoundingBoxDescent };
-  };
-  const probe = measure(100);
-  const size = 100 * Math.min(w * 0.72 / (probe.left + probe.right), h * 0.66 / (probe.up + probe.down), 3.4);
-  const m = measure(size);
-  c.fillText(text, w / 2 + (m.left - m.right) / 2, h / 2 + (m.up - m.down) / 2);
+  c.font = `${100 * scale}px ${family}`;
+  c.fillText(text, w / 2 - ink.dx * scale, h / 2 - ink.dy * scale);
   return layer;
 }
 
@@ -181,7 +201,8 @@ $("trace-next").addEventListener("click", () => {
 });
 addEventListener("resize", () => {
   // Повернули телефон: размер поля другой, начинаем букву заново
-  if (!$("screen-trace").hidden && canvas.clientWidth !== trace.w) startTrace();
+  if ($("screen-trace").hidden) return;
+  if (canvas.clientWidth !== trace.w || canvas.clientHeight !== trace.h) startTrace();
 });
 
 /* ---------- Собрать слово ---------- */

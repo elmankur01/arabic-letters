@@ -17,6 +17,9 @@ function springBack(node) {
   }
 }
 
+// По таймеру, а не по концу анимации: Safari может её приостановить, и копия повисла бы на экране
+const removeSoon = (node, time) => setTimeout(() => node.remove(), time + 40);
+
 // Старая карточка улетает копией, а настоящая сразу показывает новое содержимое.
 // change() меняет содержимое; dir: 1 — вперёд (улетает влево), -1 — назад.
 function throwCard(node, dir, change) {
@@ -37,7 +40,8 @@ function throwCard(node, dir, change) {
   // В конце body: getElementById по-прежнему находит настоящую карточку
   document.body.append(ghost);
   ghost.animate([{ transform: from }, { transform: lean(-dir * (innerWidth + 60)) }],
-    { duration: 260, easing: "ease-in", fill: "forwards" }).onfinish = () => ghost.remove();
+    { duration: 260, easing: "ease-in", fill: "forwards" });
+  removeSoon(ghost, 260);
 
   change();
   node.animate([{ transform: "scale(0.94)", opacity: 0.4 }, { transform: "none", opacity: 1 }],
@@ -63,12 +67,13 @@ function burst(node, big = false) {
     const far = reach * random(0.6, 1.2);
     const x = Math.cos(angle) * far;
     const y = Math.sin(angle) * far;
+    const time = random(650, 950);
     dot.animate([
       { transform: "rotate(45deg) scale(0.3)", opacity: 1, easing: "ease-out" },
       { transform: `translate(${x}px, ${y}px) rotate(45deg) scale(${random(0.7, 1.3)})`, opacity: 1, offset: 0.5, easing: "ease-in" },
       { transform: `translate(${x * 1.1}px, ${y * 1.1 + 18}px) rotate(45deg) scale(0)`, opacity: 0 },
-    ], { duration: random(650, 950), fill: "forwards" })
-      .onfinish = () => dot.remove();
+    ], { duration: time, fill: "forwards" });
+    removeSoon(dot, time);
   }
 }
 

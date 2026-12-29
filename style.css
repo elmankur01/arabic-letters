@@ -6,6 +6,7 @@
 }
 
 :root {
+  color-scheme: only light; /* тёмная тема телефона не перекрашивает страницу */
   --sand: #efe3cd;
   --paper: #fbf5e9;
   --line: #dcc9a8;
@@ -37,7 +38,7 @@ main {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -161,6 +162,7 @@ dialog {
   background: var(--paper);
   color: var(--ink);
 }
+dialog:not([open]) { display: none; }
 dialog::backdrop { background: rgb(61 48 36 / 0.5); }
 dialog h2 { margin: 0; font-size: 1.25rem; }
 
@@ -266,7 +268,8 @@ dialog h2 { margin: 0; font-size: 1.25rem; }
 
 /* Обвести букву */
 .message { min-height: 2.6em; margin: 0; color: var(--muted); text-align: center; }
-#trace { flex: 1; width: 100%; height: 0; min-height: 260px; touch-action: none; }
+/* 0px, а не 0%: иначе после поворота холст держит старую высоту */
+#trace { flex: 1 1 0px; width: 100%; height: 0; min-height: 260px; touch-action: none; }
 
 /* Собрать слово */
 .build { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 20px 12px; text-align: center; }
@@ -316,6 +319,8 @@ dialog h2 { margin: 0; font-size: 1.25rem; }
   #question.open .form .ar { font-size: 1.625rem; line-height: 1.6; }
   .option { min-height: 52px; padding-block: 2px; }
   .option .ar { font-size: 1.625rem; line-height: 1.6; }
+  #result-star { width: 36px; height: 36px; margin-bottom: 4px; font-size: 1.125rem; }
+  #screen-result .paper { padding-block: 12px; gap: 10px; }
 }
 
 /* Результат */
@@ -331,3 +336,52 @@ dialog h2 { margin: 0; font-size: 1.25rem; }
 }
 #screen-result p { margin: 0; }
 #review .label { margin-bottom: 10px; }
+
+/* Телефон боком: слева карточка, справа кнопки */
+@media (orientation: landscape) and (max-height: 500px) {
+  main { max-width: 860px; gap: 6px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .screen { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px 20px; }
+
+  #screen-home { grid-template-columns: 1fr 1fr; align-items: center; }
+  #start { grid-row: span 2; }
+  #lessons { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+  #lessons .lesson + .lesson { margin-top: 0; }
+  #hard-message, #hard-list, #screen-hard .btn { grid-column: 1 / -1; }
+  #screen-hard { align-content: start; }
+  #hard-list { grid-template-columns: repeat(5, 1fr); }
+
+  /* Кнопки собраны в середине правой колонки */
+  #screen-cards, #screen-build, #screen-result { grid-template-rows: 1fr auto auto 1fr; }
+  #screen-trace { grid-template-rows: 1fr auto auto 1fr; }
+  #screen-quiz { grid-template-rows: auto 1fr auto auto 1fr; }
+  #deck, #trace, .build, #question, #screen-result .paper { grid-column: 1; grid-row: 1 / -1; }
+  #extra, #trace-message, #build-tiles, #go-next { grid-column: 2; grid-row: 2; }
+  #screen-cards .pair, #screen-trace .pair, #screen-build > .pair, #screen-result > .pair { grid-column: 2; grid-row: 3; }
+  #quiz-bar { grid-column: 1 / -1; grid-row: 1; }
+  #question { grid-row: 2 / -1; }
+  #options { grid-column: 2; grid-row: 3; }
+  #continue { grid-column: 2; grid-row: 4; }
+  /* Высота от экрана: у холста есть своя высота, и он растянул бы строку */
+  #trace { min-height: calc(100vh - 74px); min-height: calc(100dvh - 74px); }
+
+  #letter { font-size: 18vh; line-height: 1.5; }
+  #letter.word { font-size: 22vh; }
+  #card { padding-block: 4px; }
+  #card .name { margin-bottom: 2px; font-size: 1.25rem; }
+  #forms .form, #question.open .form { padding-bottom: 4px; }
+  #forms .form .ar, #question.open .form .ar { font-size: 1.5rem; line-height: 1.6; }
+  #forms-hint { display: none; }
+  #hint { bottom: 12px; }
+  .part { font-size: 1.5rem; line-height: 1.7; }
+  #question.open .big { font-size: 2.25rem; }
+  #question.open .name { font-size: 1.125rem; }
+  .build { padding: 8px 12px; gap: 4px; }
+  #build-word { font-size: 20vh; line-height: 1.6; }
+  #result-star { display: none; }
+  #screen-result .paper { padding: 6px 12px; gap: 4px; }
+  #review .label { margin-bottom: 4px; }
+  #review .form .ar { font-size: 1.75rem; line-height: 1.6; }
+  .btn { padding-inline: 4px; }
+  .lesson { gap: 12px; padding-inline: 14px 10px; }
+  .lesson-letters { font-size: 1.25rem; }
+}

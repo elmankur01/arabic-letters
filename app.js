@@ -146,12 +146,21 @@ document.addEventListener("visibilitychange", () => {
   showRing(false);
 });
 
-$("reset").addEventListener("click", () => $("reset-dialog").showModal());
+function startOver() {
+  resetProgress();
+  showHome();
+}
+
+$("reset").addEventListener("click", () => {
+  const dialog = $("reset-dialog");
+  if (dialog.showModal) dialog.showModal();
+  // iPhone до iOS 15.4 не умеет <dialog>: спрашиваем обычным окном
+  else if (confirm("Начать заново? Результаты уроков, трудные буквы и дни подряд сотрутся.")) startOver();
+});
 $("reset-dialog").addEventListener("close", () => {
   if ($("reset-dialog").returnValue !== "yes") return;
   $("reset-dialog").returnValue = "";
-  resetProgress();
-  showHome();
+  startOver();
 });
 
 /* ---------- Карточки букв и слов ---------- */
