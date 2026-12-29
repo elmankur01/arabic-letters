@@ -165,6 +165,9 @@ dialog {
 dialog:not([open]) { display: none; }
 dialog::backdrop { background: rgb(61 48 36 / 0.5); }
 dialog h2 { margin: 0; font-size: 1.25rem; }
+dialog ol { margin: 14px 0; padding-left: 22px; }
+dialog li + li { margin-top: 8px; }
+dialog form > .btn { width: 100%; }
 
 /* Трудные буквы */
 #hard-message { text-align: center; margin: 0; color: var(--muted); }
